@@ -14,7 +14,7 @@ runs in two ways:
 
 | Mode | Command | Served at |
 | --- | --- | --- |
-| **Vite SPA (standalone React)** | `npx next dev` (API) + `npx vite` (UI) | http://localhost:5173 |
+| **Vite SPA (standalone React)** | `npx vite` (UI; `/api` proxies to the deployed Render backend) | http://localhost:5173 |
 | Static SPA build | `npx vite build` | `dist/` (host with an `/api` proxy) |
 | Hosted full-stack shell | `npm run build && npm run start` | http://localhost:3000 |
 
@@ -39,7 +39,7 @@ Both modes use the identical `src/App.tsx` route table; nothing is duplicated.
 
 ```
 index.html                  Vite HTML entry (fonts, meta, #root)
-vite.config.ts              Vite + React plugin, "@" alias, /api proxy → :3000
+vite.config.ts              Vite + React plugin, "@" alias, /api proxy → Render backend
 src/main.tsx                createRoot(<App />) — pure React entry
 src/App.tsx                 React Router routes, providers, scroll + title effects
 src/components/             Header, Footer, Logo, cards, charts, page sections
@@ -79,8 +79,7 @@ cp .env.example .env        # set MONGODB_URI to your local MongoDB or Atlas con
 **React SPA with hot reload**
 
 ```bash
-npx next dev                # terminal 1 — API on :3000
-npx vite                    # terminal 2 — React app on :5173 (proxied)
+npx vite                    # React app on :5173; /api requests go to the Render backend
 ```
 
 **Single process (hosted shell)**

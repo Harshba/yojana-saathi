@@ -6,7 +6,7 @@ import "./app/globals.css";
 /**
  * Vite entry point. Runs the same React Router application as the hosted shell:
  *
- *   npx vite            → http://localhost:5173 (proxies /api to :3000)
+ *   npx vite            → http://localhost:5173 (proxies /api to the Render backend)
  *   npx vite build      → static SPA in dist/
  */
 const container = document.getElementById("root");
