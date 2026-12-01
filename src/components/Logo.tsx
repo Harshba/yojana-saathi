@@ -4,7 +4,7 @@ import { publicAsset } from "@/lib/publicAsset";
 export function Logo({ className }: { className?: string }) {
   return (
     <img
-      src={publicAsset("images/Yojna%20Saathi%20Government%20Logo%20Banner%20%281%29.png")}
+      src={publicAsset("images/yojana-saathi-logo.png")}
       alt="Yojana Saathi"
       width={2172}
       height={724}
