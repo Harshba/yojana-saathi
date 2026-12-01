@@ -1,4 +1,4 @@
-# Yojana Saathi — React portal (prototype)
+# Yojana Saathi — React portal
 
 **Har Haq, Har Ghar Tak** — a government-portal-style website for *Yojana Saathi*, an
 independent social-impact initiative running a six-month pilot in **Bharauli village,
@@ -50,7 +50,7 @@ src/data/                   schemes.ts (rules + bilingual copy), pilot.ts (targe
 src/lib/                    i18n (EN/HI), validation, eligibility matcher, API helpers
 ```
 
-## Backend (unchanged)
+## Backend and MongoDB
 
 Form submissions are plain `fetch` POSTs to route handlers, so they work from the SPA or
 from any Express/Fastify server with the same endpoints:
@@ -64,15 +64,16 @@ from any Express/Fastify server with the same endpoints:
 | `GET /api/stats` | live prototype counters for the impact dashboard |
 | `GET /api/health` | health probe |
 
-Validation, consent enforcement, honeypot and a minimum-fill-time check run server-side;
-every successful write returns a reference number shown to the user.
+The Next.js route handlers connect to MongoDB using the official Node.js driver. Collections
+are created automatically on first insert; no migration command is needed. Validation, consent
+enforcement, honeypot and a minimum-fill-time check run server-side. Successful writes return a
+reference number shown to the user. MongoDB must be reachable from the server process.
 
 ## Run locally
 
 ```bash
 npm install
-cp .env.example .env        # DATABASE_URL=postgresql://user:pass@127.0.0.1:5432/app_db
-npx drizzle-kit push        # creates the submission tables
+cp .env.example .env        # set MONGODB_URI to your local MongoDB or Atlas connection string
 ```
 
 **React SPA with hot reload**
@@ -88,6 +89,10 @@ npx vite                    # terminal 2 — React app on :5173 (proxied)
 npm run build
 npm run start               # http://localhost:3000
 ```
+
+Set `MONGODB_URI` and (optionally) `MONGODB_DB` in `.env` for local development and in the
+hosting provider's server environment for deployment. Keep the URI private and do not prefix
+it with `NEXT_PUBLIC_`. The health endpoint (`/api/health`) checks MongoDB connectivity.
 
 ## Features
 

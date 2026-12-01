@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
-import { eligibilityRequests } from "@/db/schema";
+import { getDatabase } from "@/db";
+import type { EligibilityRequest } from "@/db/schema";
 import { evaluateEligibility } from "@/lib/eligibility";
 import { schemes, type DocKey } from "@/data/schemes";
 import { badRequest, bool, int, list, looksAutomated, readJson, reference, serverError, str } from "@/lib/api";
@@ -62,7 +62,8 @@ export async function POST(request: Request) {
 
   let saved = false;
   try {
-    await db.insert(eligibilityRequests).values({
+    const database = await getDatabase();
+    await database.collection<EligibilityRequest>("eligibility_requests").insertOne({
       reference: ref,
       name,
       village,
@@ -79,6 +80,8 @@ export async function POST(request: Request) {
       phone: str(body.phone, 20) || null,
       preferredLanguage: str(body.language, 4) === "hi" ? "hi" : "en",
       consent: true,
+      status: "new",
+      createdAt: new Date(),
     });
     saved = true;
   } catch {

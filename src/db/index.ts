@@ -1,21 +1,25 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { MongoClient, type Db } from "mongodb";
 
-const databaseUrl = process.env.DATABASE_URL;
-
-const globalForDb = globalThis as typeof globalThis & {
-  __arenaNextJsPostgresqlPool?: Pool;
+const globalForMongo = globalThis as typeof globalThis & {
+  __yojanaSaathiMongoClientPromise?: Promise<MongoClient>;
 };
 
-export const pool =
-  globalForDb.__arenaNextJsPostgresqlPool ??
-  new Pool({
-    connectionString: databaseUrl,
-    connectionTimeoutMillis: 1000,
-  });
+function getClientPromise() {
+  if (!process.env.MONGODB_URI) {
+    throw new Error("MONGODB_URI is required. Add it to your environment before using the API.");
+  }
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.__arenaNextJsPostgresqlPool = pool;
+  if (!globalForMongo.__yojanaSaathiMongoClientPromise) {
+    const promise = new MongoClient(process.env.MONGODB_URI).connect();
+    if (process.env.NODE_ENV !== "production") {
+      globalForMongo.__yojanaSaathiMongoClientPromise = promise;
+    }
+    return promise;
+  }
+
+  return globalForMongo.__yojanaSaathiMongoClientPromise;
 }
 
-export const db = drizzle(pool);
+export async function getDatabase(): Promise<Db> {
+  return (await getClientPromise()).db(process.env.MONGODB_DB ?? "yojana_saathi");
+}

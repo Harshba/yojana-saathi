@@ -1,13 +1,5 @@
 import { NextResponse } from "next/server";
-import { count } from "drizzle-orm";
-import { db } from "@/db";
-import {
-  assistanceRequests,
-  contactMessages,
-  eligibilityRequests,
-  saathiApplications,
-  schemeViews,
-} from "@/db/schema";
+import { getDatabase } from "@/db";
 import { pilot } from "@/data/pilot";
 
 export const dynamic = "force-dynamic";
@@ -19,32 +11,34 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const empty = { eligibility: 0, assistance: 0, saathi: 0, contact: 0, views: 0 };
   try {
+    const database = await getDatabase();
+    const eligibility = database.collection("eligibility_requests");
+    const assistance = database.collection("assistance_requests");
+    const saathi = database.collection("saathi_applications");
+    const contact = database.collection("contact_messages");
+    const views = database.collection("scheme_views");
     const [e, a, s, c, v] = await Promise.all([
-      db.select({ n: count() }).from(eligibilityRequests),
-      db.select({ n: count() }).from(assistanceRequests),
-      db.select({ n: count() }).from(saathiApplications),
-      db.select({ n: count() }).from(contactMessages),
-      db.select({ n: count() }).from(schemeViews),
+      eligibility.countDocuments(),
+      assistance.countDocuments(),
+      saathi.countDocuments(),
+      contact.countDocuments(),
+      views.countDocuments(),
     ]);
-    const byScheme = await db
-      .select({
-        slug: assistanceRequests.schemeSlug,
-        n: count(),
-      })
-      .from(assistanceRequests)
-      .groupBy(assistanceRequests.schemeSlug);
+    const byScheme = await assistance.aggregate<{ _id: string; count: number }>([
+      { $group: { _id: "$schemeSlug", count: { $sum: 1 } } },
+    ]).toArray();
 
     return NextResponse.json({
       ok: true,
       demo: true,
       requests: {
-        eligibility: e[0]?.n ?? 0,
-        assistance: a[0]?.n ?? 0,
-        saathi: s[0]?.n ?? 0,
-        contact: c[0]?.n ?? 0,
-        views: v[0]?.n ?? 0,
+        eligibility: e,
+        assistance: a,
+        saathi: s,
+        contact: c,
+        views: v,
       },
-      assistanceByScheme: byScheme.map((row) => ({ slug: row.slug, count: row.n })),
+      assistanceByScheme: byScheme.map((row) => ({ slug: row._id, count: row.count })),
       targets: pilot.targets,
       generatedAt: new Date().toISOString(),
     });

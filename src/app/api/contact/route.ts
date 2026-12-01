@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
-import { contactMessages } from "@/db/schema";
+import { getDatabase } from "@/db";
+import type { ContactMessage } from "@/db/schema";
 import { badRequest, bool, looksAutomated, readJson, reference, serverError, str } from "@/lib/api";
 
 const CATEGORIES = ["support", "partnership", "feedback", "grievance", "volunteer", "media"] as const;
@@ -26,7 +26,8 @@ export async function POST(request: Request) {
 
   try {
     const ref = reference(category === "grievance" ? "YS-GR" : "YS-CT");
-    await db.insert(contactMessages).values({
+    const database = await getDatabase();
+    await database.collection<ContactMessage>("contact_messages").insertOne({
       reference: ref,
       category,
       name,
@@ -36,6 +37,8 @@ export async function POST(request: Request) {
       subject: str(body.subject, 200) || null,
       message,
       consent: true,
+      status: "open",
+      createdAt: new Date(),
     });
     return NextResponse.json({ ok: true, reference: ref });
   } catch {

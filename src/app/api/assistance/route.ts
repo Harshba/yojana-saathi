@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
-import { assistanceRequests } from "@/db/schema";
+import { getDatabase } from "@/db";
+import type { AssistanceRequest } from "@/db/schema";
 import { schemes } from "@/data/schemes";
 import { badRequest, bool, looksAutomated, readJson, reference, serverError, str } from "@/lib/api";
 
@@ -22,7 +22,8 @@ export async function POST(request: Request) {
 
   try {
     const ref = reference("YS-AH");
-    await db.insert(assistanceRequests).values({
+    const database = await getDatabase();
+    await database.collection<AssistanceRequest>("assistance_requests").insertOne({
       reference: ref,
       schemeSlug,
       applicantType: ["self", "family", "neighbour"].includes(str(body.applicantType, 16))
@@ -36,6 +37,8 @@ export async function POST(request: Request) {
         : "partial",
       notes: str(body.notes, 1200) || null,
       consent: true,
+      status: "queued",
+      createdAt: new Date(),
     });
     return NextResponse.json({ ok: true, reference: ref });
   } catch {

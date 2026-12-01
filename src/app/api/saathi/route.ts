@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
-import { saathiApplications } from "@/db/schema";
+import { getDatabase } from "@/db";
+import type { SaathiApplication } from "@/db/schema";
 import { badRequest, bool, int, looksAutomated, readJson, reference, serverError, str } from "@/lib/api";
 
 export async function POST(request: Request) {
@@ -24,7 +24,8 @@ export async function POST(request: Request) {
 
   try {
     const ref = reference("YS-SA");
-    await db.insert(saathiApplications).values({
+    const database = await getDatabase();
+    await database.collection<SaathiApplication>("saathi_applications").insertOne({
       reference: ref,
       name,
       age,
@@ -41,6 +42,8 @@ export async function POST(request: Request) {
       hoursPerDay: str(body.hoursPerDay, 32) || "4-5",
       availableFrom: str(body.availableFrom, 12) || null,
       consent: true,
+      status: "received",
+      createdAt: new Date(),
     });
     return NextResponse.json({ ok: true, reference: ref });
   } catch {
