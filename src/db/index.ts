@@ -21,5 +21,5 @@ function getClientPromise() {
 }
 
 export async function getDatabase(): Promise<Db> {
-  return (await getClientPromise()).db(process.env.MONGODB_DB ?? "yojana_saathi");
+  return (await getClientPromise()).db(process.env.MONGODB_DB);
 }
